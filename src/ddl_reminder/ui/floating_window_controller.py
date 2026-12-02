@@ -153,6 +153,15 @@ class FloatingWindowController(QObject):
         self._window.raise_()
         self._window.requestActivate()
 
+    @Slot(QObject)
+    def centerTaskWindow(self, window: QObject) -> None:
+        screen = self._screen_geometry()
+        if screen is not None:
+            window.setPosition(
+                screen.x() + (screen.width() - window.width()) // 2,
+                screen.y() + (screen.height() - window.height()) // 2,
+            )
+
     @Slot()
     def savePosition(self) -> None:
         if self._window is None or self._collapsed:

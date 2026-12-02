@@ -1,29 +1,26 @@
 # 本机 Agent 接入、打包精简与新版检查
 
-v0.3.2 默认在安装时完成本机 Agent 接入；下方配置仅用于参考和特殊环境排错。v0.3.1 因闪窗已撤回。
+v0.3.3 默认在安装时完成本机 Agent 接入；下方配置仅用于参考和特殊环境排错。
 
-## 自动接入（v0.3.2）
+## 自动接入（v0.3.3）
 
 安装器默认选中自动接入，无需用户编辑配置。Claude Code 和 Codex 的用户级
 配置会提前建立；即使客户端以后才安装，首次读取用户配置时也能发现服务。
 DeepSeek Harness 会检测 `$DSH_HOME/profiles/*/package.json` 下已初始化的 profile，
 为各 profile 的 `cordis.patch.yml` 添加独立 MCP 客户端条目。
 
-同时注册当前 Windows 用户的计划任务：登录后检查，并每 2 分钟检测一次后来
-出现的 DeepSeek profile。此任务不需要 DDL Reminder 窗口一直运行；关机期间
-不执行，系统恢复且用户登录后继续。任务以普通用户权限执行，后台隐藏运行。
-设置页可关闭/恢复此检测，也可点击“一键接入 Agent”立即重试。
-定时任务直接运行 GUI 子系统的 `DDL-Reminder-Agent-Setup.exe`，不启动 PowerShell、
-cmd 或 MCP 控制台程序。后台入口不创建 Qt 窗口，失败写日志而不弹窗。
-PowerShell 仅用于安装/设置变更时的一次性任务注册；升级会先移除旧任务，
-即使安装时取消自动接入，也不会保留旧版闪窗任务。
+DDL Reminder 启动时补查一次。应用运行时（包括留在托盘）监听已支持的 Agent
+配置路径，合并短时间内连续发生的变化，只接入受影响的客户端。
+完全退出期间安装的 Agent 会在下次启动时检查。
+设置页可关闭或恢复监听，也可点击“一键接入 Agent”立即重试。
+安装时仍由无窗口程序执行一次接入；覆盖升级会清理该安装拥有的旧版周期任务。
 首次注册客户端后，需要其重载配置或打开新会话；客户端原有审批要求仍生效。
 
 配置修改前备份到原文件同目录的 `*.ddl-backup-*`，保留其他 MCP、模型、
 凭据、权限及注释。重复检测不会重复添加或覆盖用户主动停用的 Codex 服务。
 同名冲突或损坏配置会跳过并记录报告，不覆盖原文件。
-报告为 `%APPDATA%/DDL-Reminder/agent-setup.json`，后台检测状态为
-`agent-autoconnect.json`。卸载应用时移除该安装所拥有的检测任务。
+安装时的接入报告为 `%APPDATA%/DDL-Reminder/agent-setup.json`，自动接入偏好为
+`agent-autoconnect.json`。运行时的接入结果可以在设置页查看。
 
 自动接入配置仅解决本机 MCP 的发现与连接；Agent 本身仍需已登录且模型可用。
 不会修改模型供应商、API 密钥或取消工具权限审批。
@@ -97,7 +94,7 @@ MCP SDK 本身会引入新依赖，最终体积需在后续实际构建后测量
 
 发布前需同步 pyproject.toml、src/ddl_reminder/version.py 和 installer/DDL-Reminder.iss
 中的版本；Release 安装包应命名为 DDL-Reminder-Setup-v<版本>.exe。
-当前版本为 0.3.2。
+当前版本为 0.3.3。
 
 已安装的旧版没有更新检测，用户需要先手动升级一次，之后才有此入口。
 

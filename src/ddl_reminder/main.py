@@ -83,6 +83,7 @@ class ApplicationRuntime:
         if self._shut_down:
             return
         self._shut_down = True
+        self.controller.stop_agent_monitoring()
         self.reminder_timer.stop()
         if self.update_controller is not None:
             self.update_controller.shutdown()

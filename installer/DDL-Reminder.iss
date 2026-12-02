@@ -1,5 +1,5 @@
 #define MyAppName "DDL Reminder"
-#define MyAppVersion "0.3.2"
+#define MyAppVersion "0.3.3"
 #define MyAppPublisher "DDL Reminder"
 #define MyAppExeName "DDL-Reminder.exe"
 #ifndef AppSource
@@ -48,11 +48,26 @@ Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFile
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-; Always retire the previous shell-based task, including opt-out upgrades.
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -File ""{app}\Configure-Agent-Autoconnect.ps1"" -McpExecutable ""{app}\DDL-Reminder-MCP.exe"" -Disable"; Flags: runhidden waituntilterminated
-Filename: "{app}\DDL-Reminder-Agent-Setup.exe"; Tasks: connectagents; Flags: runhidden waituntilterminated
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -File ""{app}\Configure-Agent-Autoconnect.ps1"" -McpExecutable ""{app}\DDL-Reminder-MCP.exe"""; Tasks: connectagents; Flags: runhidden waituntilterminated
+Filename: "{app}\DDL-Reminder-Agent-Setup.exe"; Parameters: "{code:AgentSetupMode}"; Flags: runhidden waituntilterminated
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
-[UninstallRun]
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -File ""{app}\Configure-Agent-Autoconnect.ps1"" -McpExecutable ""{app}\DDL-Reminder-MCP.exe"" -Disable"; Flags: runhidden waituntilterminated; RunOnceId: "DisableAgentAutoConnect"
+[Code]
+function AgentSetupMode(Param: String): String;
+begin
+  if WizardIsTaskSelected('connectagents') then
+    Result := '--enable'
+  else
+    Result := '--disable';
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ExitCode: Integer;
+begin
+  if CurStep = ssPostInstall then
+    if not Exec(
+      ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+      ExpandConstant('-NoProfile -NonInteractive -File "{app}\Configure-Agent-Autoconnect.ps1" -McpExecutable "{app}\DDL-Reminder-MCP.exe"'),
+      '', SW_HIDE, ewWaitUntilTerminated, ExitCode) or (ExitCode <> 0) then
+      RaiseException('Could not remove the previous DDL Reminder Agent scheduled task.');
+end;

@@ -1,6 +1,6 @@
 # DDL Reminder
 
-v0.3.2 修复自动接入任务的命令行闪窗，保留安装时及后装 Agent 的自动接入。v0.3.1 已撤回，请升级。见 [Agent 接入与更新说明](docs/agent-and-updates.md)。
+v0.3.3 改为监听 Agent 配置变化，取消每两分钟运行的后台任务。见 [Agent 接入与更新说明](docs/agent-and-updates.md)。
 
 DDL Reminder 是一个 Windows 桌面 DDL 提醒工具，用来让重要截止时间始终保持可见。
 
@@ -142,7 +142,7 @@ dist/DDL-Reminder/DDL-Reminder.exe
 
 ## 当前状态
 
-v0.3.2 使用无控制台后台程序自动接入本机 Agent，避免定期检测时弹出命令行。
+v0.3.3 安装时接入本机 Agent，应用运行时监听配置变化，完全退出后下次启动补查。
 
 已完成：
 
@@ -323,7 +323,7 @@ Original process documents are kept under [docs/archive](docs/archive/).
 
 ## Current Status
 
-v0.3.2 uses a windowless background executable for automatic MCP registration. v0.3.1 was withdrawn because its scheduled shell could flash a console. See [Agent setup and updates](docs/agent-and-updates.md).
+v0.3.3 replaces periodic Agent registration with configuration change notifications while the app is running. See [Agent setup and updates](docs/agent-and-updates.md).
 
 Completed:
 

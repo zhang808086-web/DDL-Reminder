@@ -1,15 +1,23 @@
-"""Windowless entry point for automatic MCP registration.
+"""Windowless entry point for one-time MCP registration during installation.
 
 Build with the Windows GUI subsystem. Do not create a QApplication, print to
-stdio or launch shells/console child processes from this scheduled entry point.
+stdio or launch shells/console child processes from this entry point.
 """
 
 
 def main() -> int:
     try:
         import json
+        import sys
         from ddl_reminder.infrastructure.agent_setup import connect_agents, installed_mcp_command
         from ddl_reminder.infrastructure.app_paths import get_app_data_dir
+
+        if sys.argv[1:] in (["--enable"], ["--disable"]):
+            from ddl_reminder.infrastructure.agent_setup import set_auto_connect_enabled
+            enabled = sys.argv[1:] == ["--enable"]
+            set_auto_connect_enabled(enabled)
+            if not enabled:
+                return 0
 
         results = connect_agents(installed_mcp_command())
         report = json.dumps(results, ensure_ascii=False, indent=2)

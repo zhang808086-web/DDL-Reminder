@@ -99,7 +99,7 @@ Dialog {
             Layout.fillWidth: true
             Text {
                 Layout.fillWidth: true
-                text: "自动接入后来安装的 Agent（每 2 分钟检测）"
+                text: "应用运行时自动接入 Agent"
                 color: App.Theme.textSecondary
                 font.family: App.Theme.fontFamily
                 font.pixelSize: 11

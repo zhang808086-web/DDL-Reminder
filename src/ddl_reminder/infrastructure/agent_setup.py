@@ -17,9 +17,31 @@ from uuid import uuid4
 import yaml
 from yaml.nodes import MappingNode, SequenceNode
 
+from ddl_reminder.infrastructure.app_paths import get_app_data_dir
+
 SERVER = "ddl-reminder"
 BEGIN = "# BEGIN DDL-REMINDER MANAGED MCP"
 END = "# END DDL-REMINDER MANAGED MCP"
+DEEPSEEK_CLIENT = "@deepseek-ai/dsh-mcp-client"
+
+
+def auto_connect_enabled() -> bool:
+    try:
+        state = json.loads((get_app_data_dir() / "agent-autoconnect.json").read_text(encoding="utf-8-sig"))
+        return isinstance(state, dict) and state.get("enabled") is True
+    except (OSError, ValueError):
+        return False
+
+
+def set_auto_connect_enabled(enabled: bool) -> None:
+    state = get_app_data_dir() / "agent-autoconnect.json"
+    fd, temporary = tempfile.mkstemp(prefix=".ddl-auto-connect-", dir=state.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump({"enabled": enabled}, stream)
+        os.replace(temporary, state)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
 
 
 def _replace(path: Path, original: bytes | None, text: str) -> str:
@@ -106,7 +128,7 @@ def _mapping(node):
 
 
 def _deepseek_client(path: Path) -> str:
-    module = "@deepseek-ai/dsh-mcp-client"
+    module = DEEPSEEK_CLIENT
     if (path.parent / "node_modules" / module / "package.json").is_file():
         return module
     if path.parent.name == "desktop":
@@ -182,27 +204,34 @@ def configure_deepseek(path: Path, command: str) -> str:
     return _replace(path, original, updated)
 
 
-def connect_agents(command: str, home: Path | None = None) -> list[dict]:
+def agent_config_locations(home: Path | None = None):
     home = home or Path.home()
-    command = str(Path(command).resolve())
-    if not Path(command).is_file():
-        raise ValueError("未找到已安装的 MCP 程序")
     claude_home = Path(os.environ.get("CLAUDE_CONFIG_DIR", str(home / ".claude")))
     claude_config = claude_home / ".claude.json" if "CLAUDE_CONFIG_DIR" in os.environ else home / ".claude.json"
     codex_home = Path(os.environ.get("CODEX_HOME", str(home / ".codex")))
     dsh_home = Path(os.environ.get("DSH_HOME", str(home / ".dsh")))
-    clients = []
+    return claude_config, codex_home / "config.toml", dsh_home / "profiles"
+
+
+def connect_agents(command: str, home: Path | None = None, *, paths: set[Path] | None = None) -> list[dict]:
+    command = str(Path(command).resolve())
+    if not Path(command).is_file():
+        raise ValueError("未找到已安装的 MCP 程序")
+    claude_config, codex_config, profiles = agent_config_locations(home)
     # These two user-level documents may be created before the clients are
     # installed. Their future first launch discovers the preconfigured server.
-    clients.append(("Claude Code", claude_config, configure_claude))
-    clients.append(("Codex", codex_home / "config.toml", configure_codex))
-    profiles = dsh_home / "profiles"
+    clients = [
+        ("Claude Code", claude_config, configure_claude),
+        ("Codex", codex_config, configure_codex),
+    ]
     if profiles.is_dir():
         for profile in sorted(profiles.iterdir()):
             if profile.is_dir() and (profile / "package.json").is_file():
                 clients.append((f"DeepSeek Harness ({profile.name})", profile / "cordis.patch.yml", configure_deepseek))
     results = []
     for name, path, configure in clients:
+        if paths is not None and path not in paths:
+            continue
         try:
             message = configure(path, command)
             results.append({"client": name, "success": True, "message": message})

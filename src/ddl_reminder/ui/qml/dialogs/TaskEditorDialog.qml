@@ -16,6 +16,8 @@ Dialog {
     padding: 26
     property int taskId: -1
     property bool editing: false
+    property bool titleDragEnabled: false
+    signal moveRequested()
 
     function todayText() {
         var now = new Date()
@@ -63,6 +65,17 @@ Dialog {
 
         RowLayout {
             Layout.fillWidth: true
+            DragHandler {
+                enabled: dialog.titleDragEnabled
+                target: null
+                acceptedButtons: Qt.LeftButton
+                dragThreshold: 3
+                cursorShape: active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                onActiveChanged: {
+                    if (active)
+                        dialog.moveRequested()
+                }
+            }
             Text {
                 Layout.fillWidth: true
                 text: dialog.editing ? "编辑任务" : "新建任务"
@@ -75,6 +88,7 @@ Dialog {
         }
         FormField {
             id: titleField
+            objectName: "taskTitleField"
             Layout.fillWidth: true
             label: "任务标题"
             placeholderText: "最多 15 个字符"

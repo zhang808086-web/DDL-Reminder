@@ -28,6 +28,7 @@ ApplicationWindow {
     }
 
     function prepareToQuit() {
+        floatingDetails.close()
         floatingWindow.prepareToQuit()
         root.hide()
     }
@@ -342,13 +343,17 @@ ApplicationWindow {
     }
     FloatingWindow {
         id: floatingWindow
-        onTaskOpenRequested: function(taskId) { root.openTaskDetails(taskId) }
+        onTaskOpenRequested: function(taskId) { floatingDetails.showTask(taskId) }
     }
+    FloatingTaskDetailsWindow { id: floatingDetails }
 
     Connections {
         target: appController
         function onErrorRequested(title, message) {
-            confirmDialog.ask(title, message, "知道了", false, null)
+            if (floatingDetails.visible)
+                floatingDetails.showError(title, message)
+            else
+                confirmDialog.ask(title, message, "知道了", false, null)
         }
     }
 }

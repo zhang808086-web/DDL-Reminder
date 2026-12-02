@@ -19,6 +19,7 @@ Dialog {
     property string dateText: ""
     property string timeText: ""
     property bool completed: false
+    property real descriptionHeightLimit: Number.POSITIVE_INFINITY
     signal editRequested(var details)
     signal deleteRequested(int taskId, string taskTitle)
 
@@ -35,7 +36,7 @@ Dialog {
     function openForTask(id) {
         var details = appController.taskDetails(id)
         if (!details || details.taskId === undefined)
-            return
+            return false
         taskId = details.taskId
         taskTitle = details.title
         description = details.description
@@ -43,6 +44,7 @@ Dialog {
         timeText = details.timeText
         completed = details.completed
         open()
+        return true
     }
 
     background: Rectangle {
@@ -74,14 +76,25 @@ Dialog {
             font.pixelSize: 23
             font.weight: Font.Bold
         }
-        Text {
+        ScrollView {
+            id: descriptionScroll
             Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(descriptionText.implicitHeight, dialog.descriptionHeightLimit)
             visible: dialog.description.length > 0
-            text: dialog.description
-            color: App.Theme.textSecondary
-            wrapMode: Text.Wrap
-            font.family: App.Theme.fontFamily
-            font.pixelSize: 13
+            clip: true
+            contentWidth: availableWidth
+            contentHeight: descriptionText.implicitHeight
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            Text {
+                id: descriptionText
+                width: descriptionScroll.availableWidth
+                text: dialog.description
+                textFormat: Text.PlainText
+                color: App.Theme.textSecondary
+                wrapMode: Text.Wrap
+                font.family: App.Theme.fontFamily
+                font.pixelSize: 13
+            }
         }
         Rectangle {
             objectName: "detailInfoCard"
@@ -112,6 +125,7 @@ Dialog {
             }
             Item { Layout.fillWidth: true }
             AppButton {
+                objectName: "editTaskButton"
                 text: "编辑"
                 onClicked: {
                     var details = dialog.detailsMap()

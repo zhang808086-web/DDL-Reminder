@@ -3,7 +3,7 @@ from datetime import date, datetime, time
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QObject, QPoint, QRect, QMetaObject, Qt
+from PySide6.QtCore import QObject, QPoint, QPointF, QRect, QMetaObject, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickItem
@@ -177,6 +177,50 @@ def test_main_qml_loads_with_required_shell_objects_and_root_api():
         application.processEvents()
 
     assert observed_dragging == [True, True, True, True]
+    root.hide()
+    objects["floatingWindow"].show()
+    application.processEvents()
+    QTest.mouseClick(objects["floatingWindow"], Qt.LeftButton, Qt.NoModifier, QPoint(110, 125))
+    QTest.qWait(80)
+    details_window = root.findChild(QObject, "floatingTaskDetailsWindow")
+    assert details_window is not None and details_window.property("visible")
+    assert not root.property("visible")
+    assert details_window.property("x") == (1920 - details_window.property("width")) // 2
+    assert details_window.property("y") == (1080 - details_window.property("height")) // 2
+    detail = details_window.findChild(QObject, "taskDetailDialog")
+    assert detail.property("taskTitle") == "发布新版"
+    assert detail.property("visible")
+    assert not detail.property("dim"), "The floating details must not darken the desktop around the panel"
+    info = detail.findChild(QQuickItem, "detailInfoCard")
+    start = info.mapToScene(QPointF(28, info.height() / 2)).toPoint()
+    end = start + QPoint(5, 0)
+    QTest.mousePress(details_window, Qt.LeftButton, Qt.NoModifier, start)
+    QTest.mouseMove(details_window, end, 30)
+    QTest.mouseRelease(details_window, Qt.LeftButton, Qt.NoModifier, end)
+    assert details_window.property("movedByUser"), "A short drag on the deadline card must move the window"
+    # Offscreen Qt can deliver the gesture, but only the desktop moves the OS window.
+    details_window.setPosition(420, 245)
+    edit_button = details_window.findChild(QQuickItem, "editTaskButton")
+    edit_center = edit_button.mapToScene(QPointF(edit_button.width() / 2, edit_button.height() / 2)).toPoint()
+    details_window.setProperty("movedByUser", False)
+    QTest.mousePress(details_window, Qt.LeftButton, Qt.NoModifier, edit_center)
+    QTest.mouseMove(details_window, edit_center + QPoint(5, 0), 30)
+    QTest.mouseRelease(details_window, Qt.LeftButton, Qt.NoModifier, edit_center + QPoint(5, 0))
+    assert details_window.property("movedByUser")
+    assert detail.property("visible"), "Dragging from a button must not activate the button"
+    QTest.mouseClick(details_window, Qt.LeftButton, Qt.NoModifier, edit_center)
+    QTest.qWait(80)
+    editor = details_window.findChild(QObject, "taskEditorDialog")
+    assert editor.property("visible") and editor.property("taskId") == task.id
+    assert not editor.property("dim")
+    assert details_window.position() == QPoint(420, 245)
+    editor.findChild(QObject, "taskTitleField").setProperty("text", "悬浮窗修改")
+    editor.save()
+    QTest.qWait(80)
+    assert service.get_task(task.id).title == "悬浮窗修改"
+    assert not root.property("visible")
+    assert not details_window.property("visible")
+    assert warnings == []
     objects["floatingWindow"].setProperty("visible", False)
     root.close()
     updates.shutdown()
