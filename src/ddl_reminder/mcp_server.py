@@ -9,7 +9,7 @@ from mcp.types import ToolAnnotations
 
 from ddl_reminder.application.task_service import TaskService
 from ddl_reminder.domain.deadline_input import parse_deadline
-from ddl_reminder.domain.task import Task
+from ddl_reminder.domain.task import MAX_TITLE_LENGTH, Task
 from ddl_reminder.infrastructure.app_paths import get_database_path
 from ddl_reminder.infrastructure.database import (
     create_session_factory,
@@ -37,7 +37,7 @@ def create_server(service: TaskService) -> FastMCP:
             "Manage this Windows user's local DDL Reminder tasks. "
             "Use get_local_time before resolving relative dates. Deadlines use "
             "the user's local wall clock without a timezone suffix. Never invent "
-            "a deadline; ask the user if it is ambiguous. Titles have at most 15 characters."
+            f"a deadline; ask the user if it is ambiguous. Titles have at most {MAX_TITLE_LENGTH} characters."
         ),
     )
 

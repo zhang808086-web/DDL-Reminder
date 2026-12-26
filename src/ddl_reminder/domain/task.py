@@ -4,6 +4,9 @@ from datetime import datetime
 from ddl_reminder.domain.exceptions import InvalidDeadlineError, InvalidTaskTitleError
 
 
+MAX_TITLE_LENGTH = 30
+
+
 @dataclass
 class Task:
     title: str
@@ -25,8 +28,8 @@ class Task:
             raise InvalidTaskTitleError("Task title cannot be None")
         if len(self.title.strip()) == 0:
             raise InvalidTaskTitleError("Task title cannot be empty")
-        if len(self.title.strip()) > 15:
-            raise InvalidTaskTitleError("Task title cannot be longer than 15 characters")
+        if len(self.title.strip()) > MAX_TITLE_LENGTH:
+            raise InvalidTaskTitleError(f"任务标题最多 {MAX_TITLE_LENGTH} 个字符")
         if self.deadline is None:
             raise InvalidDeadlineError("Task deadline cannot be None")
 

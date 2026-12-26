@@ -91,7 +91,7 @@ Dialog {
             objectName: "taskTitleField"
             Layout.fillWidth: true
             label: "任务标题"
-            placeholderText: "最多 15 个字符"
+            placeholderText: "最多 30 个字符"
             maximumLength: 64
         }
         FormField {

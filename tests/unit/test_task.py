@@ -18,6 +18,15 @@ def test_create_task_with_invalid_title():
     with pytest.raises(InvalidTaskTitleError):
         Task(title="", deadline=datetime(2026, 7, 17, 23, 59))
         
+def test_mixed_title_and_rename_boundary():
+    now = datetime(2026, 7, 17)
+    task = Task(title="计算机网络assignment6", deadline=now)
+    task.rename("题" * 30, now)
+    with pytest.raises(InvalidTaskTitleError):
+        task.rename("题" * 31, now)
+    assert task.title == "题" * 30
+
+
 def test_create_task_with_toolong_title():
     with pytest.raises(InvalidTaskTitleError):
         Task(title="This is a way too long title for a taskaaaaaa", deadline=datetime(2026, 7, 17, 23, 59))

@@ -1,8 +1,8 @@
 # 本机 Agent 接入、打包精简与新版检查
 
-v0.3.3 默认在安装时完成本机 Agent 接入；下方配置仅用于参考和特殊环境排错。
+v0.3.4 默认在安装时完成本机 Agent 接入；下方配置仅用于参考和特殊环境排错。
 
-## 自动接入（v0.3.3）
+## 自动接入（v0.3.4）
 
 安装器默认选中自动接入，无需用户编辑配置。Claude Code 和 Codex 的用户级
 配置会提前建立；即使客户端以后才安装，首次读取用户配置时也能发现服务。
@@ -38,7 +38,7 @@ DDL Reminder 启动时补查一次。应用运行时（包括留在托盘）监�
 
 采用官方 MCP Python SDK 1.x（`mcp>=1.28,<2`）的 stdio transport。
 提供 `get_local_time`、`create_task`、`list_tasks`、`get_task` 四个工具。
-创建时复用 TaskService：标题最多 15 字，日期必须为有效的 YYYY-MM-DD，
+创建时复用 TaskService：标题最多 30 字，日期必须为有效的 YYYY-MM-DD，
 时间必须为 00:00–23:59；省略时间默认 23:59。允许创建已经逾期的任务。
 接口首版没有编辑、删除、完成任务工具。
 
@@ -94,7 +94,7 @@ MCP SDK 本身会引入新依赖，最终体积需在后续实际构建后测量
 
 发布前需同步 pyproject.toml、src/ddl_reminder/version.py 和 installer/DDL-Reminder.iss
 中的版本；Release 安装包应命名为 DDL-Reminder-Setup-v<版本>.exe。
-当前版本为 0.3.3。
+当前版本为 0.3.4。
 
 已安装的旧版没有更新检测，用户需要先手动升级一次，之后才有此入口。
 

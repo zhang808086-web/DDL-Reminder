@@ -42,7 +42,7 @@ def test_mcp_round_trip_persistence_validation_and_concurrent_clients(tmp_path, 
                 }
                 assert "local_time" in decoded(await session.call_tool("get_local_time", {}))
                 created = decoded(await session.call_tool("create_task", {
-                    "title": "代理创建测试", "deadline_date": "2028-02-29",
+                    "title": "计算机网络assignment6", "deadline_date": "2028-02-29",
                     "description": "隔离数据库，仅用于发布验证",
                 }))
                 assert created["deadline"] == "2028-02-29T23:59"
@@ -52,7 +52,7 @@ def test_mcp_round_trip_persistence_validation_and_concurrent_clients(tmp_path, 
                 for values in [
                     {"deadline_date": "2026-02-29"},
                     {"deadline_time": "24:00"},
-                    {"title": "0123456789abcdef"},
+                    {"title": "题" * 31},
                 ]:
                     arguments = {"title": "无效任务", "deadline_date": "2028-02-29", **values}
                     assert (await session.call_tool("create_task", arguments)).isError

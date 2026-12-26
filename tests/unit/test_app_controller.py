@@ -124,11 +124,11 @@ def test_controller_surfaces_domain_title_error_without_mutating_data():
     errors = []
     controller.errorRequested.connect(lambda title, message: errors.append((title, message)))
 
-    created = controller.createTask("0123456789abcdef", "", "2026-10-08", "14:30")
+    created = controller.createTask("题" * 31, "", "2026-10-08", "14:30")
 
     assert created is False
     assert service.list_active_tasks() == []
-    assert errors == [("创建失败", "Task title cannot be longer than 15 characters")]
+    assert errors == [("创建失败", "任务标题最多 30 个字符")]
 
 
 def test_controller_updates_task_and_returns_qml_safe_details():
