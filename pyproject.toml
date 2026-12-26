@@ -1,6 +1,6 @@
 [project]
 name = "ddl-reminder"
-version = "0.3.4"
+version = "0.4.1"
 requires-python = ">=3.11"
 dependencies = [
     "SQLAlchemy>=2.0,<3.0",
@@ -8,7 +8,12 @@ dependencies = [
     "mcp>=1.28,<2",
     "packaging>=24,<27",
     "PyYAML>=6,<7",
+    "bsdiff4>=1.4.4,<2",
+    "PyNaCl>=1.6,<2",
 ]
+
+[project.optional-dependencies]
+publisher = ["cryptography>=43", "pywin32; sys_platform == 'win32'"]
 
 [project.scripts]
 ddl-reminder = "ddl_reminder.main:main"

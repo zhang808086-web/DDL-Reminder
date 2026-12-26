@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import logging
+import os
+from pathlib import Path
 import sys
 
 from PySide6.QtCore import QTimer
@@ -26,6 +28,7 @@ from ddl_reminder.ui.floating_window_controller import FloatingWindowController
 from ddl_reminder.ui.qml_resources import qml_path
 from ddl_reminder.ui.resources import app_icon_path
 from ddl_reminder.ui.update_controller import UpdateController
+from ddl_reminder.version import APP_VERSION
 
 
 class ApplicationRuntime:
@@ -203,6 +206,7 @@ def create_application_runtime(
     controller.autostartChanged.connect(autostart_action.setChecked)
     controller.tasksChanged.connect(reminder_runner.run_once)
     quit_action.triggered.connect(runtime.quit)
+    update_controller.restartRequested.connect(runtime.quit)
     tray_icon.activated.connect(
         lambda reason: runtime.show_main_window()
         if reason == QSystemTrayIcon.ActivationReason.DoubleClick
@@ -236,6 +240,16 @@ def main() -> int:
         return 1
     if runtime is None:
         return 0
+    marker = os.environ.pop("DDL_UPDATE_READY", "")
+    if marker:
+        ready = Path(marker)
+        if (ready.name == "ready-" + APP_VERSION and ready.parent.name.startswith(".ddl-update-")
+                and ready.parent.parent == Path(sys.executable).parent.parent):
+            QTimer.singleShot(900, lambda: ready.touch(exist_ok=False))
+    failed = get_log_path().parent / "update-failed"
+    if failed.exists():
+        failed.unlink(missing_ok=True)
+        runtime.tray_icon.showMessage("DDL Reminder", "更新失败，已恢复原版本。请关闭正在使用的 MCP 客户端后重试。")
     return app.exec()
 
 

@@ -18,8 +18,7 @@ a = Analysis(
     ],
     hiddenimports=[
         "PySide6.QtQml",
-        "PySide6.QtQuick",
-        "PySide6.QtQuickControls2",
+        "_cffi_backend",  # PyNaCl's extension imports this dynamically.
     ],
     hookspath=[],
     hooksconfig={},
@@ -73,21 +72,29 @@ def _used_qt_resource(entry):
     if destination.startswith("PySide6/translations/"):
         return False
     if destination.startswith("PySide6/qml/"):
-        if destination.startswith((
-            "PySide6/qml/QtQuick/Pdf/", "PySide6/qml/QtQuick/Scene2D/",
-            "PySide6/qml/QtQuick/Scene3D/",
-        )):
-            return False
-        module = destination[len("PySide6/qml/"):].split("/")[0]
-        return module in {"QtQuick", "QtQml"}
+        parts = destination.split("/")[2:-1]
+        return (parts in (["QtQml"], ["QtQml", "Models"], ["QtQml", "WorkerScript"])
+                or parts == ["QtQuick"]
+                or parts[:2] in (["QtQuick", "Templates"], ["QtQuick", "Layouts"],
+                                  ["QtQuick", "Window"])
+                or parts == ["QtQuick", "Controls"]
+                or parts[:3] in (["QtQuick", "Controls", "Basic"],
+                                  ["QtQuick", "Controls", "impl"]))
     name = Path(destination).name.lower()
+    if name.startswith("qt6") and name.endswith(".dll"):
+        return name[3:-4] in {
+            "core", "gui", "widgets", "network", "opengl", "svg", "concurrent",
+            "qml", "qmlmeta", "qmlmodels", "qmlworkerscript", "qmlnetwork", "qmlcore",
+            "quick", "quicklayouts", "quicktemplates2", "quickcontrols2",
+            "quickcontrols2basic", "quickcontrols2impl", "quickcontrols2basicstyleimpl",
+        }
+    if name in {"qtopengl.pyd", "qtquick.pyd", "qtquickcontrols2.pyd"}:
+        return False
+    if "/plugins/qmltooling/" in destination or "/plugins/platforminputcontexts/" in destination:
+        return False
     if name == "qpdf.dll" and "/plugins/imageformats/" in destination:
         return False
-    return not name.startswith((
-        "qt6webengine", "qt63d", "qt6quick3d", "qt6charts", "qt6graphs",
-        "qt6multimedia", "qt6positioning", "qt6location", "qt6sensors",
-        "qt6serialport", "qt6bluetooth", "qt6nfc", "qt6pdf",
-    ))
+    return True
 
 
 a.binaries = [entry for entry in a.binaries if _used_qt_resource(entry)]
@@ -137,6 +144,17 @@ background_exe = EXE(
     icon="src\\ddl_reminder\\ui\\assets\\app_icon.ico",
 )
 
+updater = Analysis(
+    ["src/ddl_reminder/update_install.py"], pathex=["src"],
+    excludes=["PySide6", "mcp", "sqlalchemy", "tkinter", "pytest"],
+)
+updater_exe = EXE(
+    PYZ(updater.pure), updater.scripts, updater.binaries, updater.datas, [],
+    # Leave embedded DLLs uncompressed for cross-file deduplication by Inno.
+    cdict={},
+    name="DDL-Reminder-Updater", console=False, disable_windowed_traceback=True,
+)
+
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
 exe = EXE(
@@ -159,6 +177,7 @@ exe = EXE(
 )
 coll = COLLECT(
     exe,
+    updater_exe,
     mcp_exe,
     background_exe,
     a.binaries,

@@ -82,6 +82,11 @@ Dialog {
             font.family: App.Theme.fontFamily
             font.pixelSize: 12
         }
+        ProgressBar {
+            Layout.fillWidth: true
+            visible: updateController.progress >= 0
+            value: updateController.progress / 100
+        }
         Text {
             text: "Agent 接入\n" + appController.agentSetupStatus
             color: App.Theme.textSecondary
@@ -119,8 +124,14 @@ Dialog {
             }
             AppButton {
                 visible: updateController.hasUpdate
-                text: "下载新版"
-                onClicked: updateController.openDownload()
+                enabled: !updateController.checking
+                text: updateController.canInstall ? "立即更新" : "下载新版"
+                onClicked: {
+                    if (updateController.canInstall)
+                        updateController.installUpdate()
+                    else
+                        updateController.openDownload()
+                }
             }
             Item { Layout.fillWidth: true }
             AppButton { text: "完成"; primary: true; onClicked: dialog.close() }

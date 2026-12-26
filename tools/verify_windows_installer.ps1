@@ -55,15 +55,26 @@ $null = Assert-Payload
 if (Test-Path -LiteralPath $obsolete) { throw 'Obsolete dependency survived upgrade' }
 if ((Get-FileHash -LiteralPath $db).Hash -ne $before) { throw 'Upgrade altered task database' }
 
-$gui = Start-Process -FilePath (Join-Path $installDir 'DDL-Reminder.exe') -WindowStyle Hidden -PassThru
-try {
-    Start-Sleep -Seconds 7
-    $gui.Refresh()
-    if ($gui.HasExited -or $gui.MainWindowTitle -ne 'DDL Reminder') {
-        throw "Installed GUI failed: $($gui.MainWindowTitle)"
+function Test-InstalledGui {
+    $gui = Start-Process -FilePath (Join-Path $installDir 'DDL-Reminder.exe') -WindowStyle Hidden -PassThru
+    try {
+        Start-Sleep -Seconds 7
+        $gui.Refresh()
+        if ($gui.HasExited -or $gui.MainWindowTitle -ne 'DDL Reminder' -or !$gui.Responding) {
+            throw "Installed GUI failed ($env:QT_QUICK_BACKEND): $($gui.MainWindowTitle)"
+        }
+    } finally {
+        if (-not $gui.HasExited) { Stop-Process -Id $gui.Id; $gui.WaitForExit() }
     }
+}
+$originalBackend = $env:QT_QUICK_BACKEND
+try {
+    $env:QT_QUICK_BACKEND = $null
+    Test-InstalledGui
+    $env:QT_QUICK_BACKEND = 'software'
+    Test-InstalledGui
 } finally {
-    if (-not $gui.HasExited) { Stop-Process -Id $gui.Id; $gui.WaitForExit() }
+    $env:QT_QUICK_BACKEND = $originalBackend
 }
 $log = Get-Content -LiteralPath (Join-Path $env:APPDATA 'DDL-Reminder\ddl-reminder.log') -Raw
 if ($log -match 'ERROR|Traceback|CRITICAL') { throw $log }
@@ -79,5 +90,5 @@ if ($uninstall.ExitCode -ne 0) { throw "Validation uninstall failed: $($uninstal
 if ((Get-FileHash -LiteralPath $db).Hash -ne $before) { throw 'Uninstall altered task database' }
 [pscustomobject]@{
     TestRoot=$testRoot; VerifiedPayloadFiles=$fileCount; Install='passed'; Upgrade='passed'
-    ObsoleteDependencyCleanup='passed'; DatabasePreserved='passed'; GUI='passed'; Uninstall='passed'
+    ObsoleteDependencyCleanup='passed'; DatabasePreserved='passed'; GUI='passed'; SoftwareRenderer='passed'; Uninstall='passed'
 } | ConvertTo-Json

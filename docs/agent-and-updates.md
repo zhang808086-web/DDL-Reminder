@@ -88,15 +88,35 @@ MCP SDK 本身会引入新依赖，最终体积需在后续实际构建后测量
 设置页支持随时手动检查。网络超时 15 秒，网络异常只展示状态，不阻止任务操作。
 使用 packaging.version 按版本语义比较，跳过预发布与开发版。
 
-发现更新显示“下载新版”提示，用户点击后通过浏览器下载对应安装包；找不到匹配
-安装包时打开该版本 Release 页面。用户下载后需退出程序并自行运行安装包。
-本版没有自动执行下载文件，也没有后台静默升级。仅允许固定仓库的 HTTPS 发布地址。
+从 v0.4.0 开始，安装版可在应用内点击“立即更新”。先保存编辑，关闭正在使用
+DDL Reminder MCP 的客户端。软件优先选择当前版本对应的二进制差分包。缺少差分包、
+差分包更大或本地基础文件不匹配时，使用发布页提供的签名完整更新包。
+应用验证 Ed25519 签名后还原文件并逐一校验 SHA-256，再退出并由独立更新器
+备份 SQLite、替换程序和重新启动。启动失败时尝试恢复旧程序。
+数据库快照位于 `%APPDATA%\DDL-Reminder\backups`，可手动恢复。
+没有可用的应用内更新包时可通过浏览器下载普通安装包。
 
 发布前需同步 pyproject.toml、src/ddl_reminder/version.py 和 installer/DDL-Reminder.iss
 中的版本；Release 安装包应命名为 DDL-Reminder-Setup-v<版本>.exe。
-当前版本为 0.3.4。
+v0.3.4 及更早版本需要先手动安装一次 v0.4.0 或更高版本。
 
-已安装的旧版没有更新检测，用户需要先手动升级一次，之后才有此入口。
+### 生成签名更新包
+
+保存每次正式发布时 PyInstaller 生成的原始程序目录。以未来从 0.4.0 升级至
+0.4.1 为例，先将源码版本更新为 0.4.1，构建新目录，在发布账户下运行：
+
+```powershell
+python tools/build_update.py dist/release-v0.4.1/DDL-Reminder --from-build 0.4.0 dist/release-v0.4.0/DDL-Reminder
+```
+
+将 installer_dist 下生成的完整和增量 .ddu 文件与安装包一起上传到对应版本的 GitHub Release。
+可多次指定 --from-build，给不同旧版生成直达补丁。文件名必须保留。
+客户端用 PyNaCl 验证 Ed25519 签名。Windows 发布与测试环境还需安装
+`cryptography` 和 `pywin32`，可用 `python -m pip install -e ".[publisher]"`。
+签名密钥保存在发布账户的
+`%LOCALAPPDATA%\DDL-Reminder-Publisher\signing.dpapi`，由当前用户 DPAPI 保护。
+发布账户和密钥需要安全备份。遗失密钥后需通过手动安装新版本重新建立信任。
+更新仅替换程序和 _internal。涉及安装器、系统注册、数据格式不兼容变更时，仅发布安装包。
 
 参考：[官方 MCP SDK 1.x](https://github.com/modelcontextprotocol/python-sdk/tree/v1.x)、
 [GitHub Release API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)。

@@ -1,6 +1,6 @@
 # DDL Reminder
 
-v0.3.4 支持最长 30 个字符的任务标题，可从悬浮窗直接查看、拖动和编辑任务详情。见 [Agent 接入与更新说明](docs/agent-and-updates.md)。
+v0.4.1 的 Windows 安装包为 46.21 MiB，支持应用内增量更新。v0.3.4 或更早版本请先退出应用，再[下载新版安装包](https://github.com/zhang808086-web/DDL-Reminder/releases/download/v0.4.1/DDL-Reminder-Setup-v0.4.1.exe)覆盖安装。详见 [Agent 接入与更新说明](docs/agent-and-updates.md)。
 
 DDL Reminder 是一个 Windows 桌面 DDL 提醒工具，用来让重要截止时间始终保持可见。
 
@@ -42,7 +42,7 @@ DDL Reminder 是一个 Windows 桌面 DDL 提醒工具，用来让重要截止�
 - AppData 下的本地 SQLite 存储
 - 使用 PyInstaller 打包 Windows 程序
 - 本机 MCP：支持 Agent 创建与查询任务，随安装包提供独立入口
-- 后台检查 GitHub 最新正式版，支持更新通知与手动检查
+- 后台检查 GitHub 最新正式版，可在设置中下载签名补丁，更新前自动备份任务
 
 ## 技术栈
 
@@ -142,7 +142,7 @@ dist/DDL-Reminder/DDL-Reminder.exe
 
 ## 当前状态
 
-v0.3.4 安装时接入本机 Agent，应用运行时监听配置变化，完全退出后下次启动补查。
+安装时接入本机 Agent，应用运行时监听配置变化，完全退出后下次启动补查。
 
 已完成：
 
@@ -323,7 +323,7 @@ Original process documents are kept under [docs/archive](docs/archive/).
 
 ## Current Status
 
-v0.3.4 supports task titles up to 30 characters. The app replaces periodic Agent registration with configuration change notifications while the app is running. See [Agent setup and updates](docs/agent-and-updates.md).
+v0.4.1 includes signed in-app delta updates and a smaller Windows installer (46.21 MiB). Users on v0.3.4 or earlier should exit the app and run the installer once. See [Agent setup and updates](docs/agent-and-updates.md).
 
 Completed:
 

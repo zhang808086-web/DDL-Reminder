@@ -1,5 +1,5 @@
 #define MyAppName "DDL Reminder"
-#define MyAppVersion "0.3.4"
+#define MyAppVersion "0.4.1"
 #define MyAppPublisher "DDL Reminder"
 #define MyAppExeName "DDL-Reminder.exe"
 #ifndef AppSource
@@ -21,7 +21,8 @@ OutputDir=..\installer_dist
 OutputBaseFilename=DDL-Reminder-Setup-v{#MyAppVersion}
 SetupIconFile=..\src\ddl_reminder\ui\assets\app_icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
-Compression=lzma2/max
+Compression=lzma2/ultra64
+LZMADictionarySize=262144
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=lowest

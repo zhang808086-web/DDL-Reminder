@@ -335,9 +335,16 @@ ApplicationWindow {
         function onUpdateAvailable(version) {
             updateDialog.ask(
                 "发现新版本 " + version,
-                "是否下载新版安装包？下载后请退出应用，再运行安装包完成升级。",
-                "下载新版", false,
-                function() { updateController.openDownload() }
+                updateController.updateSummary,
+                updateController.canInstall ? "立即更新" : "下载新版", false,
+                function() {
+                    if (updateController.canInstall) {
+                        root.openSettings()
+                        updateController.installUpdate()
+                    } else {
+                        updateController.openDownload()
+                    }
+                }
             )
         }
     }
