@@ -1,5 +1,28 @@
 # DDL Reminder
 
+A local-first Windows deadline tracker. Ask Codex to create a task through the local Model Context Protocol (MCP) server, then glance at the always-on-top widget to see how much time is left. The app keeps tasks in local SQLite and can send Windows notifications.
+
+[Download the Windows installer](https://github.com/zhang808086-web/DDL-Reminder/releases/download/v0.4.1/DDL-Reminder-Setup-v0.4.1.exe) · [All releases](https://github.com/zhang808086-web/DDL-Reminder/releases) · [中文说明](#中文说明) · [English setup](#english-documentation)
+
+## Demo
+
+![Codex creates a task over MCP and DDL Reminder shows the matching task in the floating widget](docs/demo/ddl-reminder-demo.gif)
+
+[Watch the full-size MP4](https://github.com/zhang808086-web/DDL-Reminder/blob/main/docs/demo/ddl-reminder-demo.mp4)
+
+The 38-second walkthrough uses a real Codex MCP call and an isolated demo task database. It shows the prompt, the tool result, and the matching task in the desktop app and floating widget. The terminal events are condensed for readability.
+
+## Download size and updates
+
+| v0.4.1 release comparison | Before | After | Reduction |
+| --- | ---: | ---: | ---: |
+| In-app download when updating from v0.4.0 | 80.7 MiB full update | 8.1 MiB delta update | 90.0% |
+| Windows installer, v0.3.4 to v0.4.1 | 63.6 MiB | 46.2 MiB | 27.3% |
+
+The delta applies to a compatible v0.4.0 installation. The updater verifies the package signature and can restore the previous files if the new version fails to start. See [v0.4.1 release assets](https://github.com/zhang808086-web/DDL-Reminder/releases/tag/v0.4.1) and the [agent setup and update guide](docs/agent-and-updates.md).
+
+## 中文说明
+
 v0.4.1 的 Windows 安装包为 46.21 MiB，支持应用内增量更新。v0.3.4 或更早版本请先退出应用，再[下载新版安装包](https://github.com/zhang808086-web/DDL-Reminder/releases/download/v0.4.1/DDL-Reminder-Setup-v0.4.1.exe)覆盖安装。详见 [Agent 接入与更新说明](docs/agent-and-updates.md)。
 
 DDL Reminder 是一个 Windows 桌面 DDL 提醒工具，用来让重要截止时间始终保持可见。
@@ -169,7 +192,7 @@ MIT License.
 
 ---
 
-# DDL Reminder
+## English documentation
 
 DDL Reminder is a Windows desktop app for keeping important deadlines visible.
 
